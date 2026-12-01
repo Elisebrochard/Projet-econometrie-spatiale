@@ -1,0 +1,147 @@
+---
+title: "Projet économétrie spatiale (partie R)"
+subtitle: "Analyse du nombre d'AVC par départements"
+author: "Lomane Mesnil et Elise Brochard"
+format: html
+editor: visual
+---
+
+# Pensez à exécuter le fichier traitement des nouvelles var avant celui-ci. 
+
+# 1. Préparation et documentation des données
+
+## Importation de la base de données
+```{r}
+library(readr)
+Projet_AVC <- read_delim("Projet_AVC.csv", 
+    delim = ";", escape_double = FALSE, trim_ws = TRUE)
+View(Projet_AVC)
+```
+
+### Fusion avec les variables ajoutées
+```{r}
+# Fusion finale avec la table de base (Projet_AVC)
+df_final <- Projet_AVC |>
+  mutate(
+    DEP_INSEE = str_pad(str_trim(as.character(DEP_INSEE)), width = 2, side = "left", pad = "0")
+  ) |>
+  left_join(
+    df_ajouts |>
+      select(
+        DEP_INSEE,
+        APL_MG_2024,
+        Tx_licences_100k_2025,
+        Part_licences_pct_2025,
+        prevalence_diabete_2024_permille,
+        prevalence_diabete_2024_100k
+      ),
+    by = "DEP_INSEE"
+  )
+
+# Contrôles rapides
+nrow(df_final)
+colSums(is.na(df_final)) 
+```
+
+```{r}
+library(car)
+
+mod_ols <- lm(
+  AVC ~ Part_60ans_et_plus_2025 +
+    Tx_cadres_prof_intellec_sup_2021 +
+    PM25_2020 +
+    APL_MG_2024 +
+    Part_licences_pct_2025 +
+    prevalence_diabete_2024_permille,
+  data = df_final
+)
+
+summary(mod_ols)
+vif(mod_ols)
+```
+
+Pas de problème de multicolinéarité selon le VIF, valeurs toutes inférieures à 5. 
+
+## Importation de la base géographique
+```{r}
+library(sf)
+carte <- st_read("DEPARTEMENT.shp")
+str(carte)
+```
+
+## Jointure avec la carte
+```{r}
+shp_avc<-merge(carte, df_final, by.x= "INSEE_DEP", by.y="DEP_INSEE",all.x=TRUE)
+```
+
+
+# 2. Statistiques descriptives et cartes
+
+## Variable d'intérêt (AVC)
+```{r}
+summary(shp_avc$AVC)
+```
+
+```{r}
+library(ggplot2)
+
+hist(
+  df_final$AVC,
+  breaks = 12,
+  col = "steelblue",
+  border = "white",
+  main = "Distribution du taux de prévalence des AVC (2024)",
+  xlab = "Taux d'AVC (pour 100 000 hab.)",
+  ylab = "Nombre de départements"
+)
+abline(v = mean(df_final$Taux_AVC_2024, na.rm = TRUE), col = "red", lwd = 2, lty = 2)
+```
+
+## Variables explicatives
+```{r}
+library(dplyr)
+
+vars_modele <- c(
+  "AVC",
+  "Part_60ans_et_plus_2025",
+  "Tx_cadres_prof_intellec_sup_2021",
+  "PM25_2020",
+  "prevalence_diabete_2024_permille",
+  "Part_licences_pct_2025",
+  "APL_MG_2024"
+)
+
+df_final |> 
+  select(all_of(vars_modele)) |>
+  summarise(across(
+    everything(),
+    list(
+      Moy = ~ mean(.x, na.rm = TRUE),
+      ET  = ~ sd(.x, na.rm = TRUE),
+      Med = ~ median(.x, na.rm = TRUE),
+      Min = ~ min(.x, na.rm = TRUE),
+      Max = ~ max(.x, na.rm = TRUE)
+    )
+  )) |>
+  tidyr::pivot_longer(everything(), names_to = c("Variable", "Stat"), names_sep = "_(?=[^_]+$)") |>
+  tidyr::pivot_wider(names_from = Stat, values_from = value) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+```
+
+```{r}
+boxplot(
+  df_final[, c(
+    "Part_60ans_et_plus_2025",
+    "Tx_cadres_prof_intellec_sup_2021",
+    "PM25_2020",
+    "prevalence_diabete_2024_permille",
+    "Part_licences_pct_2025",
+    "APL_MG_2024"
+  )],
+  las = 2,
+  col = "lightblue",
+  main = "Dispersion des variables explicatives (96 départements)"
+)
+```
+
+
