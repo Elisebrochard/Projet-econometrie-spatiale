@@ -129,19 +129,32 @@ df_final |>
 ```
 
 ```{r}
-boxplot(
-  df_final[, c(
-    "Part_60ans_et_plus_2025",
-    "Tx_cadres_prof_intellec_sup_2021",
-    "PM25_2020",
-    "prevalence_diabete_2024_permille",
-    "Part_licences_pct_2025",
-    "APL_MG_2024"
-  )],
-  las = 2,
-  col = "lightblue",
-  main = "Dispersion des variables explicatives (96 départements)"
-)
+library(ggplot2)
+library(tidyr)
+library(dplyr)
+
+df_long <- df_final %>%
+  select(
+    Part_60ans_et_plus_2025,
+    Tx_cadres_prof_intellec_sup_2021,
+    PM25_2020,
+    prevalence_diabete_2024_permille,
+    Part_licences_pct_2025,
+    APL_MG_2024
+  ) %>%
+  pivot_longer(everything(), names_to = "Variable", values_to = "Valeur")
+
+ggplot(df_long, aes(x = Variable, y = Valeur)) +
+  geom_boxplot(fill = "lightblue") +
+  labs(
+    title = "Dispersion des variables explicatives (96 départements)",
+    x = NULL,
+    y = "Valeur (selon l'unité de chaque variable)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 35, hjust = 1, size = 9)
+  )
 ```
 
 
