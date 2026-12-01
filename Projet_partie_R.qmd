@@ -1,12 +1,12 @@
 ---
 title: "Projet économétrie spatiale (partie R)"
-subtitle: "Analyse du nombre d'AVC par départements"
+subtitle: "Analyse du taux de prévalence des AVC par départements"
 author: "Lomane Mesnil et Elise Brochard"
 format: html
 editor: visual
 ---
 
-# Pensez à exécuter le fichier traitement des nouvelles var avant celui-ci. 
+# Pensez à exécuter le fichier traitement des nouvelles variables avant celui-ci. 
 
 # 1. Préparation et documentation des données
 
