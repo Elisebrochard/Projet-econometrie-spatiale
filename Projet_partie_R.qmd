@@ -78,6 +78,12 @@ str(carte)
 shp_avc<-merge(carte, df_final, by.x= "INSEE_DEP", by.y="DEP_INSEE",all.x=TRUE)
 ```
 
+## Sauvegarde du fichier
+```{r}
+st_write(shp_avc, "departements_avc.shp")
+```
+
+
 # 2. Statistiques descriptives et cartes
 
 ## Variable d'intérêt (AVC)
@@ -181,3 +187,27 @@ obs qui vaut 103,3
 
 6 valeurs atypiques pour Tx_cadres_prof_intellec_sup_2021 : 
 pour toutes les obs qui sont sup ou égale à 265
+
+```{r}
+library(cartography)
+
+choroLayer(
+  spdf = shp_avc,
+  dfid = "INSEE_DEP",
+  var = "AVC",
+  method = "quantile",
+  nclass = 6,
+  col = carto.pal(pal1 = "wine.pal", n1 = 6),
+  legend.pos = "bottomleftextra",
+  legend.title.txt = "Taux pour 100 000 hab.\n(6 quantiles)"
+)
+
+layoutLayer(
+  title = "Prévalence des AVC par département en France métropolitaine (2024)",
+  sources = "Source : données du projet (96 départements)",
+  author = "",
+  scale = NULL,
+  frame = TRUE
+)
+```
+
