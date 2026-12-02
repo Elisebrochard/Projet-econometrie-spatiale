@@ -188,6 +188,35 @@ obs qui vaut 103,3
 6 valeurs atypiques pour Tx_cadres_prof_intellec_sup_2021 : 
 pour toutes les obs qui sont sup ou égale à 265
 
+## Corrélations
+
+```{r}
+library(corrplot)
+vars_num <- df_final[, c(
+  "AVC",
+  "Part_60ans_et_plus_2025",
+  "Tx_cadres_prof_intellec_sup_2021",
+  "PM25_2020",
+  "APL_MG_2024",
+  "Tx_licences_100k_2025",
+  "prevalence_diabete_2024_permille"
+)]
+
+# Matrice arrondie à 3 décimales
+mat_spearman <- round(cor(vars_num, method = "spearman", use = "complete.obs"), 3)
+corrplot(mat_spearman, 
+         method = "color", 
+         addCoef.col = "black",
+         number.cex = 0.7,
+         type = "upper", 
+         tl.srt = 45,
+         tl.cex = 0.8,
+         tl.col = "#303030",
+         title = "Matrice des corrélations de Spearman (96 départements)",
+         mar = c(0, 0, 2, 0))
+```
+
+
 ## Cartes
 Taux de prévalence des AVC
 ```{r}
