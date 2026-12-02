@@ -6,11 +6,12 @@ format: html
 editor: visual
 ---
 
-# Pensez à exécuter le fichier traitement des nouvelles variables avant celui-ci. 
+# Pensez à exécuter le fichier traitement des nouvelles variables avant celui-ci.
 
 # 1. Préparation et documentation des données
 
 ## Importation de la base de données
+
 ```{r}
 library(readr)
 Projet_AVC <- read_delim("Projet_AVC.csv", 
@@ -19,6 +20,7 @@ View(Projet_AVC)
 ```
 
 ### Fusion avec les variables ajoutées
+
 ```{r}
 # Fusion finale avec la table de base (Projet_AVC)
 df_final <- Projet_AVC |>
@@ -60,9 +62,10 @@ summary(mod_ols)
 vif(mod_ols)
 ```
 
-Pas de problème de multicolinéarité selon le VIF, valeurs toutes inférieures à 5. 
+Pas de problème de multicolinéarité selon le VIF, valeurs toutes inférieures à 5.
 
 ## Importation de la base géographique
+
 ```{r}
 library(sf)
 carte <- st_read("DEPARTEMENT.shp")
@@ -70,14 +73,15 @@ str(carte)
 ```
 
 ## Jointure avec la carte
+
 ```{r}
 shp_avc<-merge(carte, df_final, by.x= "INSEE_DEP", by.y="DEP_INSEE",all.x=TRUE)
 ```
 
-
 # 2. Statistiques descriptives et cartes
 
 ## Variable d'intérêt (AVC)
+
 ```{r}
 summary(shp_avc$AVC)
 ```
@@ -98,6 +102,7 @@ abline(v = mean(df_final$Taux_AVC_2024, na.rm = TRUE), col = "red", lwd = 2, lty
 ```
 
 ## Variables explicatives
+
 ```{r}
 library(dplyr)
 
@@ -157,4 +162,22 @@ ggplot(df_long, aes(x = Variable, y = Valeur)) +
   )
 ```
 
+```{r}
+# rosner test pour les valeurs atypiques
 
+library(EnvStats)
+rosnerTest(df_final$APL_MG_2024, k = 3)
+rosnerTest(df_final$Part_licences_pct_2025, k = 5)
+rosnerTest(df_final$PM25_2020, k = 10)
+rosnerTest(df_final$prevalence_diabete_2024_permille, k = 10)
+rosnerTest(df_final$Tx_cadres_prof_intellec_sup_2021, k = 10)
+```
+
+7 valeurs atypiques pour PM25_2020 :
+toutes les obs qui prennent la valeur 7 et 8
+
+1 valeur atypique pour prevalence_diabete_2024_permile :
+obs qui vaut 103,3
+
+6 valeurs atypiques pour Tx_cadres_prof_intellec_sup_2021 : 
+pour toutes les obs qui sont sup ou égale à 265
