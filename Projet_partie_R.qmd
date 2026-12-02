@@ -15,7 +15,8 @@ editor: visual
 ```{r}
 library(readr)
 Projet_AVC <- read_delim("Projet_AVC.csv", 
-    delim = ";", escape_double = FALSE, trim_ws = TRUE)
+    delim = ";", escape_double = FALSE, locale = locale(decimal_mark = ",", 
+        encoding = "WINDOWS-1252"), trim_ws = TRUE)
 View(Projet_AVC)
 ```
 
@@ -44,6 +45,7 @@ df_final <- Projet_AVC |>
 nrow(df_final)
 colSums(is.na(df_final)) 
 ```
+On a bien 96 observations et 0 valeurs manquantes
 
 ```{r}
 library(car)
@@ -174,8 +176,8 @@ ggplot(df_long, aes(x = Variable, y = Valeur)) +
 library(EnvStats)
 rosnerTest(df_final$APL_MG_2024, k = 3)
 rosnerTest(df_final$Part_licences_pct_2025, k = 5)
-rosnerTest(df_final$PM25_2020, k = 10)
-rosnerTest(df_final$prevalence_diabete_2024_permille, k = 10)
+rosnerTest(df_final$PM25_2020, k = 3)
+rosnerTest(df_final$prevalence_diabete_2024_permille, k = 2)
 rosnerTest(df_final$Tx_cadres_prof_intellec_sup_2021, k = 10)
 ```
 
