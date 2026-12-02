@@ -188,6 +188,8 @@ obs qui vaut 103,3
 6 valeurs atypiques pour Tx_cadres_prof_intellec_sup_2021 : 
 pour toutes les obs qui sont sup ou égale à 265
 
+## Cartes
+Taux de prévalence des AVC
 ```{r}
 library(cartography)
 
@@ -210,4 +212,29 @@ layoutLayer(
   frame = TRUE
 )
 ```
+
+Part des 60 ans et plus
+```{r}
+library(cartography)
+
+choroLayer(
+  spdf = shp_avc,
+  dfid = "INSEE_DEP",
+  var = "Part_60ans_et_plus_2025",
+  method = "quantile",
+  nclass = 6,
+  col = carto.pal(pal1 = "blue.pal", n1 = 6),
+  legend.pos = "bottomleftextra",
+  legend.title.txt = "Pourcentage (6 quantiles)"
+)
+
+layoutLayer(
+  title = "Part des 60 ans et plus par département en France métropolitaine (2025)",
+  sources = "Source : données du projet (96 départements)",
+  author = "",
+  scale = NULL,
+  frame = TRUE
+)
+```
+
 
