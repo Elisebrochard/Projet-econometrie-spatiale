@@ -181,9 +181,6 @@ rosnerTest(df_final$prevalence_diabete_2024_permille, k = 2)
 rosnerTest(df_final$Tx_cadres_prof_intellec_sup_2021, k = 10)
 ```
 
-7 valeurs atypiques pour PM25_2020 :
-toutes les obs qui prennent la valeur 7 et 8
-
 1 valeur atypique pour prevalence_diabete_2024_permile :
 obs qui vaut 103,3
 
